@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Scoreboard</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: #0f0f1a;
+      color: #e0e0f0;
+      min-height: 100vh;
+      padding: 2rem 1rem;
+    }
+    h1 {
+      text-align: center;
+      font-size: 2.5rem;
+      letter-spacing: 0.1em;
+      margin-bottom: 2rem;
+      background: linear-gradient(135deg, #a78bfa, #38bdf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    h2 {
+      font-size: 1.1rem;
+      color: #888;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      max-width: 600px;
+      margin: 0 auto 1rem;
+    }
+    .add-form {
+      display: flex;
+      gap: 0.5rem;
+      max-width: 480px;
+      margin: 0 auto 2rem;
+    }
+    .add-form input {
+      flex: 1;
+      padding: 0.6rem 1rem;
+      border-radius: 8px;
+      border: 1px solid #333;
+      background: #1e1e2e;
+      color: #e0e0f0;
+      font-size: 1rem;
+    }
+    .add-form input:focus { outline: none; border-color: #a78bfa; }
+    .add-form button {
+      padding: 0.6rem 1.2rem;
+      border-radius: 8px;
+      border: none;
+      background: #a78bfa;
+      color: #0f0f1a;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+    .add-form button:hover { background: #c4b5fd; }
+    table {
+      width: 100%;
+      max-width: 600px;
+      margin: 0 auto;
+      border-collapse: collapse;
+    }
+    th {
+      text-align: left;
+      padding: 0.5rem 0.8rem;
+      color: #888;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      border-bottom: 1px solid #222;
+    }
+    td { padding: 0.6rem 0.8rem; border-bottom: 1px solid #1a1a2e; }
+    tr:hover td { background: #16162a; }
+    .rank { color: #555; font-size: 0.9rem; width: 2rem; }
+    .rank-1 { color: #fbbf24; font-weight: 700; }
+    .rank-2 { color: #94a3b8; font-weight: 700; }
+    .rank-3 { color: #cd7c3a; font-weight: 700; }
+    .name { font-weight: 600; }
+    .score {
+      font-size: 1.2rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: #a78bfa;
+      min-width: 60px;
+    }
+    .controls { display: flex; gap: 0.4rem; align-items: center; flex-wrap: wrap; }
+    .btn-score {
+      width: 28px; height: 28px;
+      border-radius: 6px;
+      border: none;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      line-height: 1;
+    }
+    .btn-minus { background: #2d1a1a; color: #f87171; }
+    .btn-minus:hover { background: #3d2020; }
+    .btn-plus { background: #1a2d1a; color: #4ade80; }
+    .btn-plus:hover { background: #203d20; }
+    .btn-del {
+      background: none;
+      border: none;
+      color: #444;
+      cursor: pointer;
+      font-size: 1rem;
+      padding: 0 0.3rem;
+    }
+    .btn-del:hover { color: #f87171; }
+    .empty { text-align: center; color: #444; padding: 2rem; }
+
+    /* Rules section */
+    .rules-section {
+      max-width: 600px;
+      margin: 3rem auto 0;
+    }
+    .section-divider {
+      border: none;
+      border-top: 1px solid #222;
+      margin-bottom: 1.5rem;
+    }
+    .rule-add-form {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+    .rule-add-form input[type="text"] {
+      flex: 1;
+      padding: 0.5rem 0.8rem;
+      border-radius: 8px;
+      border: 1px solid #333;
+      background: #1e1e2e;
+      color: #e0e0f0;
+      font-size: 0.95rem;
+    }
+    .rule-add-form input[type="text"]:focus { outline: none; border-color: #38bdf8; }
+    .rule-add-form input[type="number"] {
+      width: 80px;
+      padding: 0.5rem 0.6rem;
+      border-radius: 8px;
+      border: 1px solid #333;
+      background: #1e1e2e;
+      color: #e0e0f0;
+      font-size: 0.95rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .rule-add-form input[type="number"]:focus { outline: none; border-color: #38bdf8; }
+    .rule-add-form button {
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      border: none;
+      background: #38bdf8;
+      color: #0f0f1a;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.95rem;
+    }
+    .rule-add-form button:hover { background: #7dd3fc; }
+    .rules-list { display: flex; flex-direction: column; gap: 0.5rem; }
+    .rule-item {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      background: #1a1a2e;
+      border-radius: 8px;
+      padding: 0.5rem 0.8rem;
+    }
+    .rule-points {
+      font-size: 1rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      min-width: 52px;
+      text-align: right;
+    }
+    .rule-points-pos { color: #4ade80; }
+    .rule-points-neg { color: #f87171; }
+    .rule-label { flex: 1; font-size: 0.95rem; }
+    .rule-del {
+      background: none;
+      border: none;
+      color: #444;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+    .rule-del:hover { color: #f87171; }
+    .rules-empty { color: #444; font-size: 0.9rem; text-align: center; padding: 1rem 0; }
+
+    /* History section */
+    .history-section {
+      max-width: 600px;
+      margin: 3rem auto 2rem;
+    }
+    .history-filters {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+    .filter-btn {
+      padding: 0.3rem 0.8rem;
+      border-radius: 20px;
+      border: 1px solid #333;
+      background: #1e1e2e;
+      color: #888;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+    .filter-btn.active {
+      background: #a78bfa;
+      color: #0f0f1a;
+      border-color: #a78bfa;
+      font-weight: 700;
+    }
+    .history-list { display: flex; flex-direction: column; gap: 0.4rem; }
+    .history-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.8rem;
+      padding: 0.6rem 0.8rem;
+      background: #1a1a2e;
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
+    .history-delta {
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      min-width: 40px;
+      text-align: right;
+      flex-shrink: 0;
+    }
+    .delta-pos { color: #4ade80; }
+    .delta-neg { color: #f87171; }
+    .history-body { flex: 1; }
+    .history-player { font-weight: 600; }
+    .history-rule { color: #888; font-size: 0.85rem; }
+    .history-note {
+      margin-top: 0.2rem;
+      color: #c4b5fd;
+      font-style: italic;
+      font-size: 0.85rem;
+    }
+    .history-note::before { content: '💬 '; }
+    .history-score-after { color: #555; font-size: 0.8rem; }
+    .history-time { color: #444; font-size: 0.8rem; flex-shrink: 0; white-space: nowrap; }
+    .history-empty { color: #444; font-size: 0.9rem; text-align: center; padding: 1rem 0; }
+
+    /* Note modal */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: #1e1e2e;
+      border: 1px solid #333;
+      border-radius: 12px;
+      padding: 1.5rem;
+      width: 100%;
+      max-width: 400px;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    .modal h3 { font-size: 1rem; color: #e0e0f0; }
+    .modal .modal-info { color: #888; font-size: 0.9rem; }
+    .modal textarea {
+      width: 100%;
+      padding: 0.6rem 0.8rem;
+      border-radius: 8px;
+      border: 1px solid #333;
+      background: #0f0f1a;
+      color: #e0e0f0;
+      font-size: 0.95rem;
+      resize: vertical;
+      min-height: 70px;
+      font-family: inherit;
+    }
+    .modal textarea:focus { outline: none; border-color: #a78bfa; }
+    .modal-actions { display: flex; gap: 0.5rem; justify-content: flex-end; }
+    .modal-actions button {
+      padding: 0.5rem 1.1rem;
+      border-radius: 8px;
+      border: none;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.95rem;
+    }
+    .btn-cancel { background: #2a2a3e; color: #888; }
+    .btn-cancel:hover { color: #e0e0f0; }
+    .btn-confirm { background: #a78bfa; color: #0f0f1a; }
+    .btn-confirm:hover { background: #c4b5fd; }
+  </style>
+</head>
+<body>
+  <h1>🏆 Scoreboard</h1>
+  <div class="add-form">
+    <input id="nameInput" type="text" placeholder="Nom du joueur..." maxlength="32">
+    <button onclick="addPlayer()">Ajouter</button>
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Joueur</th>
+        <th>Score</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody id="tbody"></tbody>
+  </table>
+
+  <div class="rules-section">
+    <hr class="section-divider">
+    <h2>📋 Règles de points</h2>
+    <div class="rule-add-form">
+      <input id="ruleLabel" type="text" placeholder="Description de la règle..." maxlength="80">
+      <input id="rulePoints" type="number" placeholder="Pts" value="1">
+      <button onclick="addRule()">Ajouter</button>
+    </div>
+    <div class="rules-list" id="rulesList"></div>
+  </div>
+
+  <div class="history-section">
+    <hr class="section-divider">
+    <h2>📜 Historique</h2>
+    <div class="history-filters" id="historyFilters"></div>
+    <div class="history-list" id="historyList"></div>
+  </div>
+
+  <!-- Note modal -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+      <h3 id="modalTitle">Ajouter une note</h3>
+      <div class="modal-info" id="modalInfo"></div>
+      <textarea id="modalNote" placeholder="Note optionnelle..." maxlength="200"></textarea>
+      <div class="modal-actions">
+        <button class="btn-cancel" onclick="closeModal()">Annuler</button>
+        <button class="btn-confirm" id="modalConfirm">Confirmer</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let rules = [];
+    let players = [];
+    let historyFilter = null; // null = all, player_id = filtered
+
+    async function load() {
+      const [playersRes, rulesRes] = await Promise.all([
+        fetch('/api/scores'),
+        fetch('/api/rules')
+      ]);
+      players = await playersRes.json();
+      rules = await rulesRes.json();
+      renderPlayers();
+      renderRules();
+      renderHistoryFilters();
+      await loadHistory();
+    }
+
+    function renderPlayers() {
+      const tbody = document.getElementById('tbody');
+      if (!players.length) {
+        tbody.innerHTML = '<tr><td colspan="4" class="empty">Aucun joueur. Ajoutez-en un !</td></tr>';
+        return;
+      }
+      tbody.innerHTML = players.map((p, i) => {
+        return `
+          <tr>
+            <td class="rank rank-${i+1}">${i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : i+1}</td>
+            <td class="name">${esc(p.name)}</td>
+            <td class="score">${p.score}</td>
+            <td class="controls">
+              <button class="btn-score btn-minus" onclick="promptDelta(${p.id}, -1, null)">−</button>
+              <button class="btn-score btn-plus" onclick="promptDelta(${p.id}, +1, null)">+</button>
+<button class="btn-del" onclick="delPlayer(${p.id})" title="Supprimer">✕</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderRules() {
+      const list = document.getElementById('rulesList');
+      if (!rules.length) {
+        list.innerHTML = '<div class="rules-empty">Aucune règle. Ajoutez-en une !</div>';
+        return;
+      }
+      list.innerHTML = rules.map(r => {
+        const cls = r.points >= 0 ? 'rule-points-pos' : 'rule-points-neg';
+        const sign = r.points >= 0 ? '+' : '';
+        return `
+          <div class="rule-item">
+            <span class="rule-points ${cls}">${sign}${r.points} pts</span>
+            <span class="rule-label">${esc(r.label)}</span>
+            <button class="rule-del" onclick="delRule(${r.id})" title="Supprimer">✕</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderHistoryFilters() {
+      const el = document.getElementById('historyFilters');
+      const allActive = historyFilter === null ? 'active' : '';
+      let html = `<button class="filter-btn ${allActive}" onclick="setHistoryFilter(null)">Tous</button>`;
+      html += players.map(p => {
+        const active = historyFilter === p.id ? 'active' : '';
+        return `<button class="filter-btn ${active}" onclick="setHistoryFilter(${p.id})">${esc(p.name)}</button>`;
+      }).join('');
+      el.innerHTML = html;
+    }
+
+    async function loadHistory() {
+      const url = historyFilter
+        ? `/api/history?limit=50&player_id=${historyFilter}`
+        : '/api/history?limit=50';
+      const res = await fetch(url);
+      const history = await res.json();
+      const list = document.getElementById('historyList');
+      if (!history.length) {
+        list.innerHTML = '<div class="history-empty">Aucune action pour le moment.</div>';
+        return;
+      }
+      list.innerHTML = history.map(h => {
+        const sign = h.delta >= 0 ? '+' : '';
+        const dcls = h.delta >= 0 ? 'delta-pos' : 'delta-neg';
+        const rule = h.rule_label ? `<div class="history-rule">${esc(h.rule_label)}</div>` : '';
+        const note = h.note ? `<div class="history-note">${esc(h.note)}</div>` : '';
+        const time = formatTime(h.created_at);
+        return `
+          <div class="history-item">
+            <span class="history-delta ${dcls}">${sign}${h.delta}</span>
+            <div class="history-body">
+              <span class="history-player">${esc(h.player_name)}</span>
+              ${rule}
+              ${note}
+              <div class="history-score-after">→ ${h.score_after} pts</div>
+            </div>
+            <span class="history-time">${time}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function setHistoryFilter(id) {
+      historyFilter = id;
+      renderHistoryFilters();
+      loadHistory();
+    }
+
+    function formatTime(dt) {
+      const d = new Date(dt + 'Z');
+      const now = new Date();
+      const diffMs = now - d;
+      const diffMin = Math.floor(diffMs / 60000);
+      if (diffMin < 1) return 'À l\'instant';
+      if (diffMin < 60) return `Il y a ${diffMin} min`;
+      const diffH = Math.floor(diffMin / 60);
+      if (diffH < 24) return `Il y a ${diffH}h`;
+      return d.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+    }
+
+    // Modal logic
+    let pendingAction = null;
+
+    function promptDelta(playerId, delta, ruleLabel) {
+      const player = players.find(p => p.id === playerId);
+      const sign = delta >= 0 ? '+' : '';
+      document.getElementById('modalTitle').textContent = `${sign}${delta} pt${Math.abs(delta) > 1 ? 's' : ''} pour ${player.name}`;
+      document.getElementById('modalInfo').textContent = ruleLabel ? `Règle : ${ruleLabel}` : '';
+      document.getElementById('modalNote').value = '';
+      pendingAction = { playerId, delta, ruleLabel };
+      document.getElementById('modalOverlay').classList.add('open');
+      setTimeout(() => document.getElementById('modalNote').focus(), 50);
+    }
+
+    function closeModal() {
+      document.getElementById('modalOverlay').classList.remove('open');
+      pendingAction = null;
+    }
+
+    async function confirmModal() {
+      if (!pendingAction) return;
+      const note = document.getElementById('modalNote').value.trim();
+      const { playerId, delta, ruleLabel } = pendingAction;
+      closeModal();
+      await fetch(`/api/scores/${playerId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ delta, rule_label: ruleLabel || undefined, note: note || undefined })
+      });
+      load();
+    }
+
+    document.getElementById('modalConfirm').addEventListener('click', confirmModal);
+    document.getElementById('modalNote').addEventListener('keydown', e => {
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); confirmModal(); }
+      if (e.key === 'Escape') closeModal();
+    });
+    document.getElementById('modalOverlay').addEventListener('click', e => {
+      if (e.target === e.currentTarget) closeModal();
+    });
+
+    async function addPlayer() {
+      const input = document.getElementById('nameInput');
+      const name = input.value.trim();
+      if (!name) return;
+      await fetch('/api/scores', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name })
+      });
+      input.value = '';
+      load();
+    }
+
+    async function delPlayer(id) {
+      await fetch(`/api/scores/${id}`, { method: 'DELETE' });
+      load();
+    }
+
+    async function addRule() {
+      const label = document.getElementById('ruleLabel').value.trim();
+      const points = parseInt(document.getElementById('rulePoints').value, 10);
+      if (!label || isNaN(points)) return;
+      await fetch('/api/rules', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ label, points })
+      });
+      document.getElementById('ruleLabel').value = '';
+      document.getElementById('rulePoints').value = '1';
+      load();
+    }
+
+    async function delRule(id) {
+      await fetch(`/api/rules/${id}`, { method: 'DELETE' });
+      load();
+    }
+
+    function esc(s) {
+      return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    }
+
+    document.getElementById('nameInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') addPlayer();
+    });
+    document.getElementById('ruleLabel').addEventListener('keydown', e => {
+      if (e.key === 'Enter') addRule();
+    });
+
+    load();
+    setInterval(load, 5000);
+  </script>
+</body>
+</html>
