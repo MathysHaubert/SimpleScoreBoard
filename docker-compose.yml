@@ -5,7 +5,7 @@ services:
       - scores_data:/data
     restart: always
     networks:
-      - traefik
+      - proxy_network
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.scoreboard.rule=Host(`score.mhaubert.lat`)"
@@ -17,5 +17,5 @@ volumes:
   scores_data:
 
 networks:
-  traefik:
+  proxy_network:
     external: true
