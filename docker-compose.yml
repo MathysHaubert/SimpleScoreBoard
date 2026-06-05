@@ -1,11 +1,21 @@
 services:
   scoreboard:
     build: .
-    ports:
-      - "3000:3000"
     volumes:
       - scores_data:/data
     restart: always
+    networks:
+      - traefik
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.scoreboard.rule=Host(`score.mhaubert.lat`)"
+      - "traefik.http.routers.scoreboard.entrypoints=websecure"
+      - "traefik.http.routers.scoreboard.tls.certresolver=letsencrypt"
+      - "traefik.http.services.scoreboard.loadbalancer.server.port=3000"
 
 volumes:
   scores_data:
+
+networks:
+  traefik:
+    external: true
