@@ -102,7 +102,7 @@ app.delete('/api/rules/:id', (req, res) => {
 });
 
 app.get('/api/history', (req, res) => {
-  const limit = Math.min(parseInt(req.query.limit) || 50, 200);
+  const limit = Math.min(parseInt(req.query.limit) || 100, 500);
   const player_id = req.query.player_id;
   let rows;
   if (player_id) {
@@ -112,8 +112,32 @@ app.get('/api/history', (req, res) => {
   } else {
     rows = db.prepare('SELECT * FROM history ORDER BY id DESC LIMIT ?').all(limit);
   }
-  res.json(rows);
+  // Group consecutive entries for same player within 5 minutes
+  const grouped = [];
+  for (const row of rows) {
+    const prev = grouped[grouped.length - 1];
+    const samePlayer = prev && prev.player_id === row.player_id;
+    const closeInTime = prev && (new Date(prev.created_at) - new Date(row.created_at)) < 5 * 60 * 1000;
+    if (samePlayer && closeInTime) {
+      prev.delta += row.delta;
+      prev.score_after = prev.score_after; // keep latest (first in DESC order)
+      prev.count = (prev.count || 1) + 1;
+    } else {
+      grouped.push({ ...row, count: 1 });
+    }
+  }
+  res.json(grouped);
 });
+
+function purgeOldHistory() {
+  const deleted = db.prepare(
+    "DELETE FROM history WHERE created_at < datetime('now', '-14 days')"
+  ).run();
+  if (deleted.changes > 0) console.log(`Purged ${deleted.changes} old history entries`);
+}
+
+purgeOldHistory();
+setInterval(purgeOldHistory, 6 * 60 * 60 * 1000); // every 6h
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => console.log(`Scoreboard on :${PORT}`));
